@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_training/app_dependencies.dart';
 
 import 'core/network/api_service.dart';
 import 'features/login/login_page.dart';
@@ -20,10 +21,11 @@ void main() {
 
   // ส่ง ApiService ตัวเดียวให้ทั้งสอง Repository ผ่าน constructor injection
   final api = ApiService(dio);
+  final dependencies = AppDependencies(api);
   runApp(
     TrainingApp(
-      repository: ProductRepository(api),
-      loginRepository: LoginRepository(api),
+      repository: dependencies.productRepository,
+      loginRepository: dependencies.loginRepository,
     ),
   );
 }

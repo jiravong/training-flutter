@@ -15,7 +15,7 @@ flutter run
 
 ## อ่านโค้ดตามลำดับ
 
-1. `main.dart` สร้าง Dio, API Service และ Repository แล้วส่งผ่าน constructor
+1. `main.dart` สร้าง Dio และ API Service แล้วส่งให้ `app_dependencies.dart` ซึ่งรวมจุดสร้าง Repository แต่ละหน้ารับ Repository ผ่าน constructor โดย `ProductRepository` ถูกสร้างครั้งแรกตอนเปิดหน้าสินค้าหลัง Login
 2. `product_model.dart` แปลง JSON เป็น Dart object และแปลงราคาเป็น `double`
 3. `product_repository.dart` เรียก `GET /products` ผ่าน `api_service.dart`
 4. `product_controller.dart` จัดการข้อมูลและสถานะโหลดหรือผิดพลาด แล้วเรียก `notifyListeners()`
