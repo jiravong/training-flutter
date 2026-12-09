@@ -1,0 +1,54 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import 'login_repository.dart';
+
+/// ดูแลสถานะการส่งฟอร์มและแปลงข้อผิดพลาดเป็นข้อความสำหรับหน้าจอ
+class LoginController extends ChangeNotifier {
+  LoginController(this._repository);
+
+  final LoginRepository _repository;
+  bool _isLoading = false;
+  bool _disposed = false;
+  String? _errorMessage;
+
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+
+  Future<bool> login({
+    required String username,
+    required String password,
+  }) async {
+    // กันการส่งซ้ำ เช่น เมื่อผู้ใช้กด Enter ระหว่างรอผล
+    if (_isLoading || _disposed) return false;
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.login(username: username, password: password);
+      return true;
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      _errorMessage = switch (status) {
+        400 || 401 => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+        _ => 'เข้าสู่ระบบไม่ได้ กรุณาลองอีกครั้ง',
+      };
+      return false;
+    } on FormatException {
+      _errorMessage = 'ได้รับข้อมูลเข้าสู่ระบบไม่ครบ กรุณาลองอีกครั้ง';
+      return false;
+    } finally {
+      // คำขออาจตอบกลับหลังปิดหน้า จึงตรวจว่า Controller ยังใช้งานอยู่
+      _isLoading = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
