@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'product_controller.dart';
-import 'product_detail_page.dart';
-import 'product_repository.dart';
-import 'widgets/product_image.dart';
+import '../product/product_detail_page.dart';
+import '../product/product_repository.dart';
+import '../product/widgets/product_image.dart';
 
 /// แสดงรายการสินค้าและรับการโต้ตอบโดยใช้ StatefulWidget
 class ProductPage extends StatefulWidget {
@@ -48,7 +48,17 @@ class _ProductPageState extends State<ProductPage> {
   Widget build(BuildContext context) {
     // Scaffold จัดโครงหน้าจอ โดยให้ _buildBody เลือกเนื้อหาตามสถานะ
     return Scaffold(
-      appBar: AppBar(title: const Text('รายการสินค้า')),
+      appBar: AppBar(
+        title: const Text('รายการสินค้า'),
+        actions: [
+          // โหลดซ้ำเพื่อทดลองสังเกตการแจ้งเตือนตอนเริ่มและจบการโหลด
+          IconButton(
+            tooltip: 'โหลดสินค้าใหม่',
+            onPressed: _controller.isLoading ? null : _controller.fetchProducts,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: _buildBody(),
     );
   }

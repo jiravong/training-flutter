@@ -40,7 +40,8 @@ class LoginController extends ChangeNotifier {
       _errorMessage = 'ได้รับข้อมูลเข้าสู่ระบบไม่ครบ กรุณาลองอีกครั้ง';
       return false;
     } finally {
-      // คำขออาจตอบกลับหลังปิดหน้า จึงตรวจว่า Controller ยังใช้งานอยู่
+      // dispose ไม่ยกเลิก HTTP request ที่ส่งไปแล้ว
+      // ถ้าผลกลับมาหลังปิด Controller ให้ข้ามการแจ้ง listener
       _isLoading = false;
       if (!_disposed) notifyListeners();
     }
@@ -48,7 +49,9 @@ class LoginController extends ChangeNotifier {
 
   @override
   void dispose() {
+    // ปิดรับงานใหม่และกันผลจากงานเดิมแจ้ง listener หลังปิด Controller
     _disposed = true;
+    // ให้ ChangeNotifier ล้าง listener ที่ยังลงทะเบียนอยู่
     super.dispose();
   }
 }

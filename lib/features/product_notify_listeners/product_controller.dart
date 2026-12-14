@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import 'product_model.dart';
-import 'product_repository.dart';
+import '../product/product_model.dart';
+import '../product/product_repository.dart';
 
 /// เก็บสถานะรายการสินค้าและแจ้งหน้าจอเมื่อสถานะเปลี่ยนผ่าน ChangeNotifier
 class ProductController extends ChangeNotifier {
@@ -29,7 +29,7 @@ class ProductController extends ChangeNotifier {
     // เริ่มโหลดและล้างข้อผิดพลาดจากครั้งก่อน จากนั้นแจ้งหน้าจอให้แสดงสถานะโหลด
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    notifyListeners(); // จุดทดลอง 1: แจ้งว่าเริ่มโหลด
 
     try {
       // เก็บผลเป็นรายการที่แก้ไขไม่ได้ เพื่อควบคุมการเปลี่ยนข้อมูลจากจุดเดียว
@@ -41,7 +41,9 @@ class ProductController extends ChangeNotifier {
       // finally ทำงานทั้งเมื่อโหลดสำเร็จและเมื่อเกิดข้อผิดพลาด
       _isLoading = false;
       // แจ้งผลเฉพาะเมื่อ Controller ยังใช้งานอยู่
-      if (!_disposed) notifyListeners();
+      if (!_disposed) {
+        notifyListeners(); // จุดทดลอง 2: แจ้งผลหลังโหลดเสร็จ
+      }
     }
   }
 

@@ -19,10 +19,12 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+//   - Username: emilys
+// - Password: emilyspass
   // ใช้ key เข้าถึง FormState เพื่อสั่งตรวจทุกช่องพร้อมกัน
   final _formKey = GlobalKey<FormState>();
-  final _username = TextEditingController();
-  final _password = TextEditingController();
+  final _username = TextEditingController(text: 'emilys');
+  final _password = TextEditingController(text: 'emilyspass');
   late final LoginController _controller;
 
   @override
@@ -49,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
     // หลัง await หน้านี้อาจถูกปิดไปแล้ว จึงตรวจ mounted ก่อนใช้ context
     if (!mounted || !success) return;
 
-    // แทนหน้า Login ด้วยหน้าสินค้า เพื่อให้กดย้อนกลับแล้วไม่เจอฟอร์มเดิม
+    // แทนหน้า Login ด้วยหน้า Home เพื่อให้กดย้อนกลับแล้วไม่เจอฟอร์มเดิม
     Navigator.of(context).pushReplacement<void, void>(
       MaterialPageRoute(builder: widget.destinationBuilder),
     );

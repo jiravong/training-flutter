@@ -4,7 +4,7 @@
 // import 'package:flutter_training/app_dependencies.dart';
 // import 'package:flutter_training/core/network/api_service.dart';
 // import 'package:flutter_training/features/login/login_page.dart';
-// import 'package:flutter_training/features/product/product_page.dart';
+// import 'package:flutter_training/features/product_notify_listeners/product_page.dart';
 // import 'package:flutter_training/main.dart';
 
 // void main() {
