@@ -1,6 +1,8 @@
 import 'core/network/api_service.dart';
-import 'features/login/login_repository.dart';
-import 'features/product/product_repository.dart';
+import 'features/login/data/repositories/login_repository_impl.dart';
+import 'features/login/domain/repositories/login_repository.dart';
+import 'features/product/data/repositories/product_repository_impl.dart';
+import 'features/product/domain/repositories/product_repository.dart';
 
 /// รวมจุดสร้าง Repository ที่ใช้ ApiService ตัวเดียวกัน
 class AppDependencies {
@@ -8,7 +10,7 @@ class AppDependencies {
 
   final ApiService _api;
 
-  // late final สร้างเมื่ออ่านครั้งแรก และใช้ตัวเดิมเมื่ออ่านอีกครั้ง
-  late final loginRepository = LoginRepository(_api);
-  late final productRepository = ProductRepository(_api);
+  // สร้างครั้งแรกเมื่อถูกอ่าน แล้วใช้ตัวเดิมในทุกหน้าที่ต้องการ
+  late final LoginRepository loginRepository = LoginRepositoryImpl(_api);
+  late final ProductRepository productRepository = ProductRepositoryImpl(_api);
 }

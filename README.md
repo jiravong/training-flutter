@@ -11,11 +11,11 @@ flutter run
 
 เลือกอุปกรณ์ Android, iOS, Web หรือ macOS ที่ตั้งค่าไว้แล้ว แอปเปิดหน้าเข้าสู่ระบบก่อน ใช้บัญชีตัวอย่าง `emilys` และรหัสผ่าน `emilyspass` จาก [DummyJSON](https://dummyjson.com/docs/auth) เมื่อเข้าสู่ระบบสำเร็จจะไปหน้า Home เพื่อเลือกบทเรียน **Product · setState** หรือ **Product · notifyListeners** ทั้งสองบทเปิดรายละเอียดสินค้าได้จากรายการ
 
-บท Login ครอบคลุม `Form` และ validation ใน `login_page.dart`, สถานะส่งฟอร์มใน `login_controller.dart`, และ `POST /auth/login` ใน `login_repository.dart` แอปตรวจ access token จากผลตอบกลับ การเก็บ token และต่ออายุ session เป็นแบบฝึกหัดต่อยอด
+บท Login ครอบคลุม `Form` และ validation ใน `login_page.dart`, สถานะส่งฟอร์มใน `login_controller.dart`, และ `POST /auth/login` ใน `login_repository_impl.dart` แอปตรวจ access token จากผลตอบกลับ การเก็บ token และต่ออายุ session เป็นแบบฝึกหัดต่อยอด
 
 ## บทเรียน routes และ initialRoute
 
-เปิด `lib/main.dart` เพื่อดู `initialRoute: AppRoutes.login` แล้วตามไปที่ `lib/app_pages.dart` เพื่อดูว่าชื่อนี้เปิดหน้าไหน ส่วน `lib/app_routes.dart` เก็บชื่อ route ทั้งสี่ไว้ที่เดียว
+เปิด `lib/main.dart` เพื่อดู `initialRoute: AppRoutes.login` แล้วตามไปที่ `lib/app_pages.dart` เพื่อดูว่าชื่อนี้เปิดหน้าไหน ส่วน `lib/app_routes.dart` เก็บชื่อ route ไว้ที่เดียว
 
 | ชื่อ route | หน้าที่เปิด |
 | --- | --- |
@@ -23,6 +23,7 @@ flutter run
 | `/home` | หน้าเลือกบทเรียน |
 | `/products-set-state` | รายการสินค้าแบบ `setState` |
 | `/products-notify-listeners` | รายการสินค้าแบบ `ChangeNotifier` |
+| `/product-detail` | รายละเอียดสินค้าที่ส่งมาทาง `arguments` |
 
 - เมื่อ Login สำเร็จ `pushReplacementNamed(AppRoutes.home)` แทนหน้า Login ด้วย Home
 - เมื่อกดเลือกบทเรียน `pushNamed(...)` เปิดบทเรียนทับ Home จึงกดย้อนกลับมาเลือกอีกบทได้
@@ -43,7 +44,7 @@ flutter run
 
 ## ทดลอง notifyListeners
 
-หน้าแบบ `setState` อยู่ใน `lib/features/product_set_state/` ส่วนหน้าและ Controller แบบ `ChangeNotifier` อยู่ใน `lib/features/product_notify_listeners/` ทั้งสองหน้าใช้ Repository และ Model จาก `lib/features/product/` ร่วมกัน
+หน้าแบบ `setState` อยู่ใน `lib/features/product_set_state/` ส่วนหน้าและ Controller แบบ `ChangeNotifier` อยู่ใน `lib/features/product_notify_listeners/` ทั้งสองหน้าใช้สัญญา `ProductRepository` และ Entity `Product` จาก `lib/features/product/domain/` ร่วมกัน
 
 ในหน้าแบบ Controller ให้ไล่จาก `fetchProducts()` → `notifyListeners()` → callback ที่ลงทะเบียนด้วย `addListener()` → `setState()` → `build()` ส่วนหน้าแรกของบทเรียนเก็บสถานะไว้ในหน้าและเรียก `setState()` ได้โดยตรง
 
@@ -60,11 +61,11 @@ flutter run
 
 ## อ่านโค้ดตามลำดับ
 
-1. `main.dart` สร้าง Dio และ API Service แล้วส่งให้ `app_dependencies.dart` ซึ่งรวมจุดสร้าง Repository แต่ละหน้ารับ Repository ผ่าน constructor โดยหน้าบทเรียนจะโหลดสินค้าตอนเปิดจาก Home
-2. `product_model.dart` แปลง JSON เป็น Dart object และแปลงราคาเป็น `double`
-3. `product_repository.dart` เรียก `GET /products` ผ่าน `api_service.dart`
-4. `product_controller.dart` จัดการข้อมูลและสถานะโหลดหรือผิดพลาด แล้วเรียก `notifyListeners()`
-5. `product_page.dart` ฟัง Controller และเรียก `setState()` เพื่ออัปเดตหน้าจอ รวมถึงเปิดหน้ารายละเอียดด้วย `Navigator`
+1. `main.dart` สร้าง Dio และ API Service แล้วให้ `AppDependencies` สร้าง Repository ที่ใช้ API Service ตัวเดียวกัน จากนั้น `AppPages` ประกอบตาราง routes ให้ `TrainingApp`
+2. `features/product/domain/` มี Entity `Product`, สัญญา `ProductRepository`
+3. `features/product/data/` มี `ProductRepositoryImpl` ที่เรียก `GET /products` และแปลง JSON เป็น Entity
+4. `product_set_state` เก็บสถานะในหน้า ส่วน `product_notify_listeners` เก็บสถานะใน Controller ทั้งสองแบบเรียก `ProductRepository.getProducts()`
+5. `features/login/` แยก `domain`, `data` และ `presentation` เช่นกัน โดย LoginController เรียก `LoginRepository.login()` และแสดงข้อความตาม `LoginFailure`
 
 ## แบบฝึกหัดต่อยอด
 

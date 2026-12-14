@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../app_routes.dart';
 import 'product_controller.dart';
-import '../product/product_detail_page.dart';
-import '../product/product_repository.dart';
-import '../product/widgets/product_image.dart';
+import '../product/domain/repositories/product_repository.dart';
+import '../product/presentation/product_price.dart';
+import '../product/presentation/widgets/product_image.dart';
 
 /// แสดงรายการสินค้าและรับการโต้ตอบโดยใช้ StatefulWidget
 class ProductPage extends StatefulWidget {
@@ -102,12 +103,10 @@ class _ProductPageState extends State<ProductPage> {
           title: Text(product.title),
           subtitle: Text(product.formattedPrice),
           trailing: const Icon(Icons.chevron_right),
-          // เพิ่มหน้ารายละเอียดลงใน Navigator และส่งสินค้าที่เลือกผ่าน constructor
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute(
-              builder: (context) => ProductDetailPage(product: product),
-            ),
-          ),
+          // เปิด route รายละเอียดและส่งสินค้าที่เลือกผ่าน arguments
+          onTap: () =>
+              Navigator.of(context)
+                  .pushNamed(AppRoutes.productDetail, arguments: product),
         );
       },
     );

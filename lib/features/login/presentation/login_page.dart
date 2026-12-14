@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../app_routes.dart';
+import '../../../app_routes.dart';
 import 'login_controller.dart';
-import 'login_repository.dart';
+import '../domain/repositories/login_repository.dart';
 
 /// แสดงฟอร์มและเปลี่ยนหน้าเมื่อ Controller ยืนยันว่าเข้าสู่ระบบสำเร็จ
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({required this.repository, super.key});
+
+  final LoginRepository repository;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -24,7 +26,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    _controller = LoginController()..addListener(_onChanged);
+    _controller = LoginController(widget.repository)..addListener(_onChanged);
   }
 
   void _onChanged() {
@@ -56,6 +58,15 @@ class _LoginPageState extends State<LoginPage> {
     _password.dispose();
     super.dispose();
   }
+  // | เมธอด | เรียกเมื่อไหร่ | ใช้ทำอะไร |
+  // |---|---|---|
+  // | `initState()` | ครั้งเดียวต่อ `State` เมื่อเริ่มใช้งาน | สร้าง Controller, เพิ่ม listener หรือเริ่มโหลดข้อมูล |
+  // | `didChangeDependencies()` | หลัง `initState()` และเมื่อข้อมูลที่หน้าอ่านจาก Widget ชั้นบนเปลี่ยน | ทำงานที่ต้องอ่านค่าจาก `context` เช่น `Theme.of(context)` หรือ `Localizations.of(...)` |
+  // | `build()` | ครั้งแรกและทุกครั้งที่ Flutter ต้องสร้าง UI ใหม่ เช่น หลัง `setState()` | อ่านสถานะปัจจุบันแล้วคืน Widget |
+  // | `didUpdateWidget(oldWidget)` | เมื่อ Widget แม่ส่ง config ใหม่มา แต่ Flutter ยังใช้ `State` ตัวเดิม | เทียบค่าเก่ากับค่าใหม่ เช่น ถ้า `productId` เปลี่ยน ให้โหลดสินค้าชิ้นใหม่ |
+  // | `deactivate()` | เมื่อ `State` ถูกถอดออกจากตำแหน่งเดิมในต้นไม้ Widget | จัดการสิ่งที่ผูกกับตำแหน่งเดิม เพราะ Flutter อาจนำ `State` กลับไปใส่อีก |
+  // | `activate()` | เมื่อนำ `State` ที่เพิ่งถูกถอดกลับเข้าไปในต้นไม้ Widget | เชื่อมสิ่งที่ต้องใช้กับตำแหน่งใหม่อีกครั้ง |
+  // | `dispose()` | เมื่อ Flutter ถอด `State` ออกถาวร | ถอด listener และปิด Controller, Timer หรือ Subscription ที่หน้านั้นเป็นเจ้าของ |
 
   @override
   Widget build(BuildContext context) {

@@ -2,6 +2,7 @@
 class AppRoutes {
   static const login = '/';
   static const home = '/home';
+  static const productDetail = '/product-detail';
   static const productSetState = '/products-set-state';
   static const productNotifyListeners = '/products-notify-listeners';
 }

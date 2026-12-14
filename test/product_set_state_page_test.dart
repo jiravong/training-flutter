@@ -1,28 +1,26 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_training/core/network/api_service.dart';
+import 'package:flutter_training/app_pages.dart';
 import 'package:flutter_training/features/home/home_page.dart';
-import 'package:flutter_training/features/login/login_repository.dart';
-import 'package:flutter_training/features/product/product_model.dart';
+import 'package:flutter_training/features/login/domain/repositories/login_repository.dart';
+import 'package:flutter_training/features/product/domain/entities/product.dart';
 import 'package:flutter_training/features/product_notify_listeners/product_page.dart';
 import 'package:flutter_training/main.dart';
-import 'package:flutter_training/features/product/product_repository.dart';
+import 'package:flutter_training/features/product/domain/repositories/product_repository.dart';
 
 void main() {
   testWidgets('opens Login first, then both named lessons from Home', (
     tester,
   ) async {
-    final dio = Dio();
-    addTearDown(() => dio.close(force: true));
-    final api = ApiService(dio);
-    final repository = _FakeProductRepository(api);
+    final repository = _FakeProductRepository();
     await tester.pumpWidget(
       TrainingApp(
-        repository: repository,
-        loginRepository: _FakeLoginRepository(api),
+        routes: AppPages.routes(
+          loginRepository: _FakeLoginRepository(),
+          productRepository: repository,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -70,18 +68,16 @@ void main() {
   });
 }
 
-class _FakeProductRepository extends ProductRepository {
-  _FakeProductRepository(super.api);
-
-  final exampleLoad = Completer<List<ProductModel>>();
+class _FakeProductRepository implements ProductRepository {
+  final exampleLoad = Completer<List<Product>>();
   int _calls = 0;
 
   @override
-  Future<List<ProductModel>> getProducts() async {
+  Future<List<Product>> getProducts() async {
     // คำขอแรกมาจากหน้า setState ให้เทสต์เลือกเวลาที่ API ตอบกลับได้
     if (++_calls == 1) return exampleLoad.future;
     return const [
-      ProductModel(
+      Product(
         id: 1,
         title: 'Training product',
         price: 12,
@@ -92,9 +88,7 @@ class _FakeProductRepository extends ProductRepository {
   }
 }
 
-class _FakeLoginRepository extends LoginRepository {
-  _FakeLoginRepository(super.api);
-
+class _FakeLoginRepository implements LoginRepository {
   @override
   Future<void> login({
     required String username,

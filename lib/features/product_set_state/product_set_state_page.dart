@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../product/product_detail_page.dart';
-import '../product/product_model.dart';
-import '../product/product_repository.dart';
-import '../product/widgets/product_image.dart';
+import '../../app_routes.dart';
+import '../product/domain/entities/product.dart';
+import '../product/domain/repositories/product_repository.dart';
+import '../product/presentation/product_price.dart';
+import '../product/presentation/widgets/product_image.dart';
 
 /// ตัวอย่างเริ่มต้นที่เก็บสถานะรายการสินค้าไว้ใน State ของหน้า
 class ProductSetStatePage extends StatefulWidget {
@@ -17,7 +18,7 @@ class ProductSetStatePage extends StatefulWidget {
 
 class _ProductSetStatePageState extends State<ProductSetStatePage> {
   // build อ่านสามค่านี้เพื่อเลือกว่าจะแสดงอะไรบนหน้าจอ
-  List<ProductModel> _products = const [];
+  List<Product> _products = const [];
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -98,11 +99,9 @@ class _ProductSetStatePageState extends State<ProductSetStatePage> {
           leading: ProductImage(url: product.thumbnail, size: 48),
           title: Text(product.title),
           subtitle: Text(product.formattedPrice),
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute(
-              builder: (_) => ProductDetailPage(product: product),
-            ),
-          ),
+          onTap: () =>
+              Navigator.of(context)
+                  .pushNamed<void>(AppRoutes.productDetail, arguments: product),
         );
       },
     );

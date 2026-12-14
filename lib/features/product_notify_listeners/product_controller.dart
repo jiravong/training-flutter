@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 
-import '../product/product_model.dart';
-import '../product/product_repository.dart';
+import '../product/domain/entities/product.dart';
+import '../product/domain/repositories/product_repository.dart';
 
 /// เก็บสถานะรายการสินค้าและแจ้งหน้าจอเมื่อสถานะเปลี่ยนผ่าน ChangeNotifier
 class ProductController extends ChangeNotifier {
-  // รับ repository ผ่าน constructor และให้ repository รับผิดชอบการดึงข้อมูล
+  // รับ Repository ผ่าน constructor เพื่อดึงรายการสินค้า
   ProductController(this._repository);
 
   final ProductRepository _repository;
@@ -13,12 +13,12 @@ class ProductController extends ChangeNotifier {
   bool _disposed = false;
 
   // เริ่มด้วยรายการว่าง ไม่มีงานโหลด และไม่มีข้อความผิดพลาด
-  List<ProductModel> _products = const [];
+  List<Product> _products = const [];
   bool _isLoading = false;
   String? _errorMessage;
 
   // เปิดให้หน้าจออ่านสถานะ โดยการเปลี่ยนค่าทำผ่าน Controller
-  List<ProductModel> get products => _products;
+  List<Product> get products => _products;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
