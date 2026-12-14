@@ -1,13 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-import 'login_repository.dart';
-
 /// ดูแลสถานะการส่งฟอร์มและแปลงข้อผิดพลาดเป็นข้อความสำหรับหน้าจอ
 class LoginController extends ChangeNotifier {
-  LoginController(this._repository);
+  // LoginController(this._repository);
 
-  final LoginRepository _repository;
+  // final LoginRepository _repository;
   bool _isLoading = false;
   bool _disposed = false;
   String? _errorMessage;
@@ -27,7 +25,23 @@ class LoginController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _repository.login(username: username, password: password);
+      // await _repository.login(username: username, password: password);
+      Dio dio = Dio(
+        BaseOptions(
+          baseUrl: 'https://dummyjson.com',
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
+      final response = await dio.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: {'username': username, 'password': password},
+      );
+      // Dio เก็บ JSON ของผลตอบกลับใน data ซึ่งอาจเป็น null
+      final token = response.data?['accessToken'];
+      if (token is! String || token.isEmpty) {
+        throw const FormatException('Missing access token');
+      }
       return true;
     } on DioException catch (error) {
       final status = error.response?.statusCode;

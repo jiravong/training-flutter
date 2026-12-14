@@ -2,9 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_training/app_dependencies.dart';
 
+import 'app_pages.dart';
+import 'app_routes.dart';
 import 'core/network/api_service.dart';
-import 'features/home/home_page.dart';
-import 'features/login/login_page.dart';
 import 'features/login/login_repository.dart';
 import 'features/product/product_repository.dart';
 
@@ -47,11 +47,9 @@ class TrainingApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Training Shop',
       theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      // home คือหน้าแรก ส่วน destinationBuilder สร้างหน้า Home เมื่อ Login สำเร็จ
-      home: LoginPage(
-        repository: loginRepository,
-        destinationBuilder: (_) => HomePage(repository: repository),
-      ),
+      // initialRoute เลือกชื่อเส้นทางที่ Navigator เปิดเมื่อเริ่มแอป
+      initialRoute: AppRoutes.login,
+      routes: AppPages.routes(repository: repository),
     );
   }
 }

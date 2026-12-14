@@ -1,26 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../app_routes.dart';
 import 'login_controller.dart';
 import 'login_repository.dart';
 
 /// แสดงฟอร์มและเปลี่ยนหน้าเมื่อ Controller ยืนยันว่าเข้าสู่ระบบสำเร็จ
 class LoginPage extends StatefulWidget {
-  const LoginPage({
-    required this.repository,
-    required this.destinationBuilder,
-    super.key,
-  });
-
-  final LoginRepository repository;
-  final WidgetBuilder destinationBuilder;
+  const LoginPage({super.key});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-//   - Username: emilys
-// - Password: emilyspass
+  //   - Username: emilys
+  // - Password: emilyspass
   // ใช้ key เข้าถึง FormState เพื่อสั่งตรวจทุกช่องพร้อมกัน
   final _formKey = GlobalKey<FormState>();
   final _username = TextEditingController(text: 'emilys');
@@ -30,7 +24,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    _controller = LoginController(widget.repository)..addListener(_onChanged);
+    _controller = LoginController()..addListener(_onChanged);
   }
 
   void _onChanged() {
@@ -39,7 +33,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _submit() async {
-    // ตรวจข้อมูลก่อนส่ง API และตัดช่องว่างเฉพาะชื่อผู้ใช้
     if (_controller.isLoading || !_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
 
@@ -52,9 +45,7 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted || !success) return;
 
     // แทนหน้า Login ด้วยหน้า Home เพื่อให้กดย้อนกลับแล้วไม่เจอฟอร์มเดิม
-    Navigator.of(context).pushReplacement<void, void>(
-      MaterialPageRoute(builder: widget.destinationBuilder),
-    );
+    Navigator.of(context).pushReplacementNamed<void, void>(AppRoutes.home);
   }
 
   @override

@@ -13,6 +13,22 @@ flutter run
 
 บท Login ครอบคลุม `Form` และ validation ใน `login_page.dart`, สถานะส่งฟอร์มใน `login_controller.dart`, และ `POST /auth/login` ใน `login_repository.dart` แอปตรวจ access token จากผลตอบกลับ การเก็บ token และต่ออายุ session เป็นแบบฝึกหัดต่อยอด
 
+## บทเรียน routes และ initialRoute
+
+เปิด `lib/main.dart` เพื่อดู `initialRoute: AppRoutes.login` แล้วตามไปที่ `lib/app_pages.dart` เพื่อดูว่าชื่อนี้เปิดหน้าไหน ส่วน `lib/app_routes.dart` เก็บชื่อ route ทั้งสี่ไว้ที่เดียว
+
+| ชื่อ route | หน้าที่เปิด |
+| --- | --- |
+| `/` | Login |
+| `/home` | หน้าเลือกบทเรียน |
+| `/products-set-state` | รายการสินค้าแบบ `setState` |
+| `/products-notify-listeners` | รายการสินค้าแบบ `ChangeNotifier` |
+
+- เมื่อ Login สำเร็จ `pushReplacementNamed(AppRoutes.home)` แทนหน้า Login ด้วย Home
+- เมื่อกดเลือกบทเรียน `pushNamed(...)` เปิดบทเรียนทับ Home จึงกดย้อนกลับมาเลือกอีกบทได้
+
+ให้ลองกดย้อนกลับจากหน้าสินค้า แล้วถามว่าทำไมกลับถึง Home แต่กดย้อนกลับจาก Home ไม่กลับไป Login
+
 ## ทดลอง dispose ในหน้า Login
 
 1. ตั้ง breakpoint ใน `LoginPage.dispose()` และ `LoginController.dispose()` แล้ว Login สำเร็จ จะเห็นว่า Flutter ถอดหน้า Login หลังเปลี่ยนหน้า จากนั้นหน้าถอด listener และปิด Controller ที่ตัวเองสร้างไว้
