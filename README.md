@@ -9,7 +9,7 @@ flutter pub get
 flutter run
 ```
 
-เลือกอุปกรณ์ Android, iOS, Web หรือ macOS ที่ตั้งค่าไว้แล้ว แอปเปิดหน้าเข้าสู่ระบบก่อน ใช้บัญชีตัวอย่าง `emilys` และรหัสผ่าน `emilyspass` จาก [DummyJSON](https://dummyjson.com/docs/auth) เมื่อเข้าสู่ระบบสำเร็จจะไปหน้า Home เพื่อเลือกบทเรียน **Product · setState** หรือ **Product · notifyListeners** ทั้งสองบทเปิดรายละเอียดสินค้าได้จากรายการ
+เลือกอุปกรณ์ Android, iOS, Web หรือ macOS ที่ตั้งค่าไว้แล้ว แอปเปิดหน้าเข้าสู่ระบบก่อน ใช้บัญชีตัวอย่าง `emilys` และรหัสผ่าน `emilyspass` จาก [DummyJSON](https://dummyjson.com/docs/auth) เมื่อเข้าสู่ระบบสำเร็จจะไปหน้า Home เพื่อเลือกบทเรียน **Product · setState**, **Product · notifyListeners** หรือ **Product · ListenableBuilder** ทุกบทเปิดรายละเอียดสินค้าได้จากรายการ
 
 บท Login ครอบคลุม `Form` และ validation ใน `login_page.dart`, สถานะส่งฟอร์มใน `login_controller.dart`, และ `POST /auth/login` ใน `login_repository_impl.dart` แอปตรวจ access token จากผลตอบกลับ การเก็บ token และต่ออายุ session เป็นแบบฝึกหัดต่อยอด
 
@@ -23,6 +23,7 @@ flutter run
 | `/home` | หน้าเลือกบทเรียน |
 | `/products-set-state` | รายการสินค้าแบบ `setState` |
 | `/products-notify-listeners` | รายการสินค้าแบบ `ChangeNotifier` |
+| `/products-listenable-builder` | รายการสินค้าแบบ `ListenableBuilder` |
 | `/product-detail` | รายละเอียดสินค้าที่ส่งมาทาง `arguments` |
 
 - เมื่อ Login สำเร็จ `pushReplacementNamed(AppRoutes.home)` แทนหน้า Login ด้วย Home
@@ -58,6 +59,12 @@ flutter run
 | คอมเมนต์ทั้งสองจุด | API ยังทำงานและข้อมูลใน Controller ยังเปลี่ยน แต่ listener ของหน้าไม่ได้ถูกเรียกจากการโหลด |
 
 ลองตั้ง breakpoint หลัง `_isLoading = false` เพื่อดูว่า Controller มีผลลัพธ์แล้ว ก่อนคืน `notifyListeners()` ทั้งสองจุดและรันใหม่
+
+## บทเรียน ListenableBuilder
+
+กด **Product · ListenableBuilder** จาก Home แล้วเปิด `lib/features/product_listenable_builder/product_listenable_builder_page.dart` ทั้งบทนี้และบท `notifyListeners` ใช้คลาส `ProductController` เดียวกัน แต่สร้าง Controller ประจำหน้าของตัวเอง
+
+เมื่อ Controller เรียก `notifyListeners()` ตัว `ListenableBuilder` จะเรียก `builder` เพื่ออัปเดตส่วนรายการสินค้า ส่วนหน้าเป็นเจ้าของ Controller จึงยังเรียก `dispose()` ให้เมื่อปิดหน้า
 
 ## อ่านโค้ดตามลำดับ
 

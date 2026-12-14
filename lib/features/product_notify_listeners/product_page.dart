@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../app_routes.dart';
 import 'product_controller.dart';
 import '../product/domain/repositories/product_repository.dart';
-import '../product/presentation/product_price.dart';
-import '../product/presentation/widgets/product_image.dart';
+import '../product/presentation/widgets/product_list_body.dart';
 
 /// แสดงรายการสินค้าและรับการโต้ตอบโดยใช้ StatefulWidget
 class ProductPage extends StatefulWidget {
@@ -47,7 +45,7 @@ class _ProductPageState extends State<ProductPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Scaffold จัดโครงหน้าจอ โดยให้ _buildBody เลือกเนื้อหาตามสถานะ
+    // Scaffold จัดโครงหน้าจอ โดยให้ ProductListBody เลือกเนื้อหาตามสถานะ
     return Scaffold(
       appBar: AppBar(
         title: const Text('รายการสินค้า'),
@@ -60,55 +58,12 @@ class _ProductPageState extends State<ProductPage> {
           ),
         ],
       ),
-      body: _buildBody(),
-    );
-  }
-
-  Widget _buildBody() {
-    // ระหว่างรอข้อมูลให้แสดงตัวบอกสถานะโหลด
-    if (_controller.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    // เมื่อมีข้อผิดพลาด ให้แสดงข้อความและปุ่มเรียกเมธอดโหลดเดิมอีกครั้ง
-    final error = _controller.errorMessage;
-    if (error != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error),
-            FilledButton(
-              onPressed: _controller.fetchProducts,
-              child: const Text('ลองอีกครั้ง'),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // เมื่อโหลดสำเร็จแต่ไม่มีสินค้า ให้แสดงข้อความสำหรับรายการว่าง
-    final products = _controller.products;
-    if (products.isEmpty) {
-      return const Center(child: Text('ไม่พบสินค้า'));
-    }
-
-    // สร้างวิดเจ็ตของแต่ละรายการตามที่ต้องใช้ระหว่างเลื่อนดู
-    return ListView.builder(
-      itemCount: products.length,
-      itemBuilder: (context, index) {
-        final product = products[index];
-        return ListTile(
-          leading: ProductImage(url: product.thumbnail, size: 48),
-          title: Text(product.title),
-          subtitle: Text(product.formattedPrice),
-          trailing: const Icon(Icons.chevron_right),
-          // เปิด route รายละเอียดและส่งสินค้าที่เลือกผ่าน arguments
-          onTap: () =>
-              Navigator.of(context)
-                  .pushNamed(AppRoutes.productDetail, arguments: product),
-        );
-      },
+      body: ProductListBody(
+        isLoading: _controller.isLoading,
+        errorMessage: _controller.errorMessage,
+        products: _controller.products,
+        onRetry: _controller.fetchProducts,
+      ),
     );
   }
 }

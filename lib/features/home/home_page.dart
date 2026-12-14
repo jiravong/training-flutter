@@ -27,6 +27,13 @@ class HomePage extends StatelessWidget {
                     .pushNamed<void>(AppRoutes.productNotifyListeners),
             child: const Text('Product · notifyListeners'),
           ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(context)
+                    .pushNamed<void>(AppRoutes.productListenableBuilder),
+            child: const Text('Product · ListenableBuilder'),
+          ),
         ],
       ),
     );

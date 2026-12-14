@@ -7,6 +7,7 @@ import 'features/login/presentation/login_page.dart';
 import 'features/product/domain/entities/product.dart';
 import 'features/product/domain/repositories/product_repository.dart';
 import 'features/product/presentation/product_detail_page.dart';
+import 'features/product_listenable_builder/product_listenable_builder_page.dart';
 import 'features/product_notify_listeners/product_page.dart';
 import 'features/product_set_state/product_set_state_page.dart';
 
@@ -19,11 +20,13 @@ class AppPages {
     return {
       AppRoutes.login: (_) => LoginPage(repository: loginRepository),
       AppRoutes.home: (_) => const HomePage(),
-      // ทั้งสองบทเรียนดึงข้อมูลผ่าน ProductRepository ตัวเดียวกัน
+      // ทุกบทเรียนดึงข้อมูลผ่าน ProductRepository ตัวเดียวกัน
       AppRoutes.productSetState: (_) =>
           ProductSetStatePage(repository: productRepository),
       AppRoutes.productNotifyListeners: (_) =>
           ProductPage(repository: productRepository),
+      AppRoutes.productListenableBuilder: (_) =>
+          ProductListenableBuilderPage(repository: productRepository),
       AppRoutes.productDetail: (context) {
         // อ่านสินค้าที่หน้ารายการส่งมาผ่าน arguments ของ Navigator
         final args = ModalRoute.of(context)?.settings.arguments;

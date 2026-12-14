@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_training/app_pages.dart';
+import 'package:flutter_training/app_routes.dart';
 import 'package:flutter_training/features/home/home_page.dart';
 import 'package:flutter_training/features/login/domain/repositories/login_repository.dart';
 import 'package:flutter_training/features/product/domain/entities/product.dart';
+import 'package:flutter_training/features/product_notify_listeners/product_controller.dart';
 import 'package:flutter_training/features/product_notify_listeners/product_page.dart';
 import 'package:flutter_training/main.dart';
 import 'package:flutter_training/features/product/domain/repositories/product_repository.dart';
@@ -66,6 +68,46 @@ void main() {
     expect(find.byType(ProductPage), findsOneWidget);
     expect(find.text('Training product'), findsOneWidget);
   });
+
+  testWidgets(
+    'ListenableBuilder lesson updates after loading and opens detail',
+    (tester) async {
+      final repository = _FakeProductRepository();
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: AppRoutes.home,
+          routes: AppPages.routes(
+            loginRepository: _FakeLoginRepository(),
+            productRepository: repository,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Product · ListenableBuilder'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ListenableBuilder &&
+              widget.listenable is ProductController,
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      repository.exampleLoad.completeError(StateError('Fake failure'));
+      await tester.pumpAndSettle();
+      expect(find.text('ไม่สามารถโหลดสินค้าได้'), findsOneWidget);
+
+      await tester.tap(find.text('ลองอีกครั้ง'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Training product'));
+      await tester.pumpAndSettle();
+      expect(find.text('รายละเอียดสินค้า'), findsOneWidget);
+    },
+  );
 }
 
 class _FakeProductRepository implements ProductRepository {
