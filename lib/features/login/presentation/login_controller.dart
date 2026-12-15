@@ -27,33 +27,8 @@ class LoginController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // await _repository.login(username: username, password: password);
-      // return true;
-      Dio dio = Dio(
-        BaseOptions(
-          baseUrl: 'https://dummyjson.com',
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
-        ),
-      );
-      final response = await dio.post<Map<String, dynamic>>(
-        '/auth/login',
-        data: {'username': username, 'password': password},
-      );
-      // Dio เก็บ JSON ของผลตอบกลับใน data ซึ่งอาจเป็น null
-      final token = response.data?['accessToken'];
-      if (token is! String || token.isEmpty) {
-        _errorMessage = 'error';
-        return false;
-      }
+      await _repository.login(username: username, password: password);
       return true;
-    } on DioException catch (error) {
-      final status = error.response?.statusCode;
-      _errorMessage = switch (status) {
-        400 || 401 => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
-        _ => 'เข้าสู่ระบบไม่ได้ กรุณาลองอีกครั้ง',
-      };
-      return false;
     } on LoginFailure catch (failure) {
       _errorMessage = switch (failure) {
         LoginFailure.invalidCredentials => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
